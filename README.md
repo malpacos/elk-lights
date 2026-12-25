@@ -1,11 +1,40 @@
 # elk-lights
 
-Control ELK/MELK Bluetooth LE LED lights from Linux. These are the cheap USB
+Control ELK/MELK Bluetooth LE LED lights from Chrome, or from the Linux command
+line. These are the cheap USB
 light strings and strips whose QR code points to elklantern.com and which are
 normally controlled by the Magic Lantern or LotusLamp X phone apps.
 
 **Status:** the packets match what the Android apps build, but they have not
 been confirmed on real hardware yet. Reports are welcome.
+
+## Web app
+
+A page that connects to the lights from Chrome or Chromium. It has power,
+brightness, colour, effects, scenes and patterns of your own, and an optional
+debug log with every packet.
+
+1. On Linux, open `chrome://flags/#enable-experimental-web-platform-features`,
+   set it to Enabled and relaunch Chrome. Other systems don't need this.
+2. Start the page from a clone of this repository:
+
+   ```bash
+   python3 -m http.server 8000 --bind 127.0.0.1 --directory web
+   ```
+
+   Or, with Nix:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' run .#web
+   ```
+
+3. Open <http://localhost:8000>, press **Connect** and pick your light.
+
+Close the phone app first: the lights accept one connection at a time. If a
+`MELK` light connects but ignores commands, press **Send setup message**, then
+**Turn on**.
+
+The rest of this page is about the command line script, `elk_lights.py`.
 
 ## NixOS
 
@@ -82,6 +111,12 @@ Unofficial, and not affiliated with the manufacturer. See also
 ```bash
 python3 -m unittest
 ```
+
+```bash
+node --test
+```
+
+The second one checks that the web app builds the same packets as the script.
 
 ## License
 

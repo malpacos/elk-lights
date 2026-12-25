@@ -15,6 +15,16 @@
           runtimeInputs = [ (pkgs.python3.withPackages (ps: [ ps.bleak ])) ];
           text = ''exec python3 ${./elk_lights.py} "$@"'';
         };
+
+        web = pkgs.writeShellApplication {
+          name = "elk-lights-web";
+          runtimeInputs = [ pkgs.python3 ];
+          text = ''
+            port="''${1:-8000}"
+            echo "Open http://localhost:$port in Chrome. Press Ctrl+C to stop."
+            exec python3 -m http.server "$port" --bind 127.0.0.1 --directory ${./web}
+          '';
+        };
       });
 
       devShells = forAll (pkgs: {
