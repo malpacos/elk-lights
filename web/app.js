@@ -3,6 +3,7 @@
   "use strict";
 
   const P = window.Protocol;
+  const Patterns = window.Patterns;
   const light = new window.Light();
   const $ = (id) => document.getElementById(id);
   const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -94,10 +95,27 @@
     selected?.setAttribute("aria-pressed", "true");
   }
 
+  const speed = () => Number($("speed").value);
+
+  const player = new Patterns.Player(speed, (hex) => {
+    light.send("Pattern colour", P.color(hex), { key: "color", quiet: true });
+    show({ colors: [hex], direction: 0, on: true });
+  });
+
+  function play(label, style, colors, button, note) {
+    current = null;
+    press(button);
+    light.note(`${label}, played by this page`);
+    show({}, note);
+    player.play(style, colors);
+    render();
+  }
+
   document.querySelectorAll("[data-power]").forEach((button) => {
     button.onclick = () => {
       const on = button.dataset.power === "on";
       const label = on ? "Turn on" : "Turn off";
+      if (!on) player.stop();
       light.send(label, P.power(on));
       show({ on }, label.toLowerCase());
     };
@@ -137,12 +155,13 @@
     $("hex").textContent = hex;
   }
 
-  function sendColor(hex, position, button) {
+  function sendColor(hex, position, button, note = `colour ${hex}`) {
+    player.stop();
     current = null;
     press(button);
     showColor(hex, position ?? hexToHueSaturation(hex));
     light.send(`Colour ${hex}`, P.color(hex), { key: "color" });
-    show({ colors: [hex], direction: 0, on: true }, `colour ${hex}`);
+    show({ colors: [hex], direction: 0, on: true }, note);
   }
 
   const fromSliders = () => {
@@ -163,7 +182,16 @@
     $("swatches").append(button);
   }
 
-  const speed = () => Number($("speed").value);
+  function sendEffect(id, button, note = `effect “${P.EFFECTS[id]}”`) {
+    const name = P.EFFECTS[id];
+    const colors = effectColors(name);
+    player.stop();
+    current = { type: "effect" };
+    press(button);
+    light.send(`Effect ${id}: ${name}`, P.effect(id, speed()), { key: "pattern" });
+    show({ colors: colors.length > 1 ? colors : [colors[0], colors[0], UNLIT, UNLIT],
+      direction: / Back$/.test(name) ? -1 : 1, on: true }, note);
+  }
 
   P.EFFECTS.forEach((name, id) => {
     const colors = effectColors(name);
@@ -171,13 +199,7 @@
     const stripe = make("span", { className: "stripe" });
     stripe.style.background = colors.length > 1 ? `linear-gradient(90deg, ${colors.join(", ")})` : colors[0];
     button.append(stripe);
-    button.onclick = () => {
-      current = { type: "effect" };
-      press(button);
-      light.send(`Effect ${id}: ${name}`, P.effect(id, speed()), { key: "pattern" });
-      show({ colors: colors.length > 1 ? colors : [colors[0], colors[0], UNLIT, UNLIT],
-        direction: / Back$/.test(name) ? -1 : 1, on: true }, `effect “${name}”`);
-    };
+    button.onclick = () => sendEffect(id, button);
     $("effects").append(button);
   });
 
@@ -195,17 +217,38 @@
   P.SCENES.forEach((name, index) => {
     const button = make("button", { textContent: name });
     button.onclick = () => {
-      current = null;
-      press(button);
-      light.send(`Scene ${index + 1}: ${name}`, P.scene(index + 1), { key: "pattern" });
-      show({ colors: ["#ffd6a1"], direction: 0, on: true }, `scene “${name}”. Its colours are stored in the light, so they aren’t previewed.`);
+      if (light.hasScenes) {
+        player.stop();
+        current = null;
+        press(button);
+        light.send(`Scene ${index + 1}: ${name}`, P.scene(index + 1), { key: "pattern" });
+        show({ colors: ["#ffd6a1"], direction: 0, on: true }, `scene “${name}”. Its colours are stored in the light, so they aren’t previewed.`);
+        return;
+      }
+      const scene = Patterns.SCENES[index];
+      if ("speed" in scene) {
+        $("speed").value = scene.speed;
+        $("speed-value").textContent = `${scene.speed}%`;
+      }
+      if ("color" in scene) sendColor(scene.color, null, button, `scene “${name}”`);
+      else if ("effect" in scene) sendEffect(scene.effect, button, `scene “${name}”`);
+      else play(`Scene: ${name}`, scene.style, scene.colors, button, `scene “${name}”`);
     };
     $("scenes").append(button);
   });
 
-  for (const [value, name] of P.CUSTOM_MODES.entries()) {
-    const text = name.replace("-", " ");
-    $("custom-mode").append(make("option", { value, textContent: text[0].toUpperCase() + text.slice(1), selected: name === "flow" }));
+  // Models that can store a pattern get the light's own movements, the others the ones the page can play.
+  let modesFor = null;
+  function drawModes() {
+    if (modesFor === light.hasCustom) return;
+    modesFor = light.hasCustom;
+    const modes = modesFor
+      ? P.CUSTOM_MODES.map((name, value) => [value, name[0].toUpperCase() + name.slice(1).replace("-", " ")])
+      : Object.entries(Patterns.CUSTOM_STYLES);
+    $("custom-mode").replaceChildren(...modes.map(([value, textContent]) => make("option", { value, textContent })));
+    $("custom-note").textContent = modesFor
+      ? "The light stores this pattern and plays it by itself."
+      : "The whole string changes colour together. Your light can’t store patterns, so this page plays them: keep it open.";
   }
 
   const customColors = ["#ff0000", "#00ff00", "#0000ff"];
@@ -228,8 +271,14 @@
   $("add-color").onclick = () => { customColors.push("#ffffff"); drawCustom(); };
 
   function sendCustom() {
+    if (!light.hasCustom) {
+      const style = $("custom-mode").value;
+      play(`Own pattern: ${style}`, style, [...customColors], null, `your own ${style} pattern`);
+      return;
+    }
     const mode = Number($("custom-mode").value);
     const name = P.CUSTOM_MODES[mode];
+    player.stop();
     current = { type: "custom" };
     press(null);
     light.send(`Own pattern: ${name}, ${customColors.length} colours`, P.custom(mode, speed(), customColors), { key: "pattern" });
@@ -237,6 +286,7 @@
       `your own ${name.replace("-", " ")} pattern`);
   }
   $("send-custom").onclick = sendCustom;
+  $("stop").onclick = () => { player.stop(); press(null); render(); };
 
   $("speed").oninput = () => {
     $("speed-value").textContent = `${speed()}%`;
@@ -245,7 +295,24 @@
   // A pattern of your own carries its speed inside, so it is sent again once the slider is let go.
   $("speed").onchange = () => { if (current?.type === "custom") sendCustom(); };
 
-  $("run-setup").onclick = () => light.send("MELK setup message", P.MELK_SETUP, { gap: 1000 });
+  $("length-form").onsubmit = (event) => {
+    event.preventDefault();
+    const count = $("led-count").valueAsNumber;
+    const note = $("length-note");
+    try {
+      light.send(`Number of LEDs: ${count}`, P.ledCount(count));
+      note.textContent = `Sent ${count}. Play an effect to check it: if it stops before the end of the string, use a higher number. If it runs past the end, use a lower one.`;
+      note.classList.remove("bad");
+    } catch (error) {
+      note.textContent = error.message;
+      note.classList.add("bad");
+    }
+  };
+
+  $("run-setup").onclick = () => {
+    player.stop();
+    light.send("MELK setup message", P.MELK_SETUP, { gap: 1000 });
+  };
 
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   function selectTab(tab) {
@@ -255,7 +322,6 @@
       other.tabIndex = selected ? 0 : -1;
       $(other.getAttribute("aria-controls")).hidden = !selected;
     }
-    $("speed-row").hidden = tab.id === "tab-scenes";
   }
   tabs.forEach((tab, i) => {
     tab.onclick = () => selectTab(tab);
@@ -280,6 +346,10 @@
 
   function render() {
     const { state } = light;
+    // A pattern goes on after a reconnect, but not after a disconnect or a failure.
+    if (state === "idle" || state === "failed") player.stop();
+    drawModes();
+    $("playing").hidden = !player.playing;
     const connected = state === "connected";
     const busy = state === "connecting" || state === "choosing";
     const box = $("connection");
@@ -302,7 +372,7 @@
     $("facts").hidden = !connected;
     $("controls").disabled = !connected;
     $("raw-send").disabled = !connected;
-    $("setup").hidden = !light.isMelk;
+    $("setup").hidden = $("length").hidden = !light.isMelk;
     $("listen").disabled = !connected || light.listening;
     $("listen").textContent = light.listening ? "Listening" : "Listen for replies";
     $("fact-sent").textContent = light.failed ? `${light.sent} (${light.failed} failed)` : light.sent;
@@ -394,7 +464,9 @@
     event.preventDefault();
     $("raw-error").textContent = "";
     try {
-      light.send("Raw packet", [P.fromHex($("raw-input").value)]);
+      const packet = P.fromHex($("raw-input").value);
+      player.stop();
+      light.send("Raw packet", [packet]);
     } catch (error) {
       $("raw-error").textContent = error.message;
     }

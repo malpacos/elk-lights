@@ -69,7 +69,7 @@ dd { margin: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; overflo
 code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
 
 /* Buttons and inputs */
-button, select, input[type="search"], #raw-input {
+button, select, input[type="search"], input[type="number"], #raw-input {
   min-height: 42px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--raised); color: var(--text); font: inherit;
 }
@@ -104,6 +104,10 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 24px; heigh
 #saturation { --track: linear-gradient(90deg, #fff, hsl(var(--h, 36) 100% 50%)); }
 input[type="color"] { width: 56px; height: 38px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); cursor: pointer; }
 
+#led-count { width: 110px; }
+#length-note:empty { display: none; }
+#length-note.bad { color: var(--bad); }
+
 #swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 #swatches button { min-height: 40px; padding: 0; background: var(--c); border-color: transparent; }
 #swatches button:hover:not(:disabled) { background: var(--c); border-color: var(--text); }
@@ -113,6 +117,8 @@ input[type="color"] { width: 56px; height: 38px; padding: 3px; border: 1px solid
 [role="tab"] { border-color: transparent; background: none; padding-inline: 6px; }
 [role="tab"][aria-selected="true"] { background: var(--raised); }
 [role="tabpanel"] { display: grid; gap: 12px; }
+#playing { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--warm); border-radius: 10px; }
+#playing p { color: var(--text); }
 .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; max-height: 540px; overflow-y: auto; padding: 4px; margin: -4px; }
 .list button { display: grid; gap: 6px; align-content: center; text-align: left; padding: 8px 12px; min-height: 54px; line-height: 1.25; }
 .stripe { height: 5px; border-radius: 3px; }
@@ -145,4 +151,8 @@ input[type="color"] { width: 56px; height: 38px; padding: 3px; border: 1px solid
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+}
+
+@media (min-width: 761px) {
+  .list { max-height: 780px; }
 }

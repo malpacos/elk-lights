@@ -74,6 +74,16 @@
           <label class="inline">Exact colour <input type="color" id="picker" value="#ff9900"><output id="hex">#ff9900</output></label>
         </section>
 
+        <section id="length">
+          <h3>Number of LEDs</h3>
+          <p>Set this if you shortened or extended the string, so that effects fit it. The light remembers it, but can’t report its current value.</p>
+          <form id="length-form" class="inline" novalidate>
+            <input type="number" id="led-count" min="10" max="1000" step="1" placeholder="100" aria-label="Number of LEDs" aria-describedby="length-note">
+            <button>Save to light</button>
+          </form>
+          <p id="length-note" role="status"></p>
+        </section>
+
         <section id="setup">
           <h3>Lights not reacting?</h3>
           <p>Some MELK lights ignore commands until they get a setup message. It can switch the light off, so press Turn on afterwards.</p>
@@ -90,6 +100,10 @@
         <label class="slider" id="speed-row">Speed <output id="speed-value">50%</output>
           <input type="range" id="speed" min="0" max="100" value="50">
         </label>
+        <div id="playing" hidden>
+          <p>This page is playing the pattern. Keep it open.</p>
+          <button id="stop" class="small">Stop</button>
+        </div>
         <div role="tabpanel" id="panel-effects" aria-labelledby="tab-effects">
           <input type="search" id="search" aria-label="Search effects" placeholder="Search effects, such as water or blue">
           <div id="effects" class="list"></div>
@@ -99,12 +113,12 @@
           <div id="scenes" class="list"></div>
         </div>
         <div role="tabpanel" id="panel-custom" aria-labelledby="tab-custom" hidden>
-          <p>The phone app offers this only for some models, so your light may ignore it.</p>
+          <p id="custom-note"></p>
           <label class="inline">Movement <select id="custom-mode"></select></label>
           <div id="custom-colors"></div>
           <div class="pair">
             <button id="add-color">Add colour</button>
-            <button id="send-custom">Send pattern</button>
+            <button id="send-custom">Play pattern</button>
           </div>
         </div>
       </section>
@@ -127,6 +141,7 @@
   </main>
 
   <script src="protocol.js"></script>
+  <script src="player.js"></script>
   <script src="light.js"></script>
   <script src="app.js"></script>
 </body>

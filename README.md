@@ -5,8 +5,8 @@ line. These are the cheap USB
 light strings and strips whose QR code points to elklantern.com and which are
 normally controlled by the Magic Lantern or LotusLamp X phone apps.
 
-**Status:** the packets match what the Android apps build, but they have not
-been confirmed on real hardware yet. Reports are welcome.
+**Status:** colour and effects are confirmed on a `MELK-OA10`. The other packets
+match what the Android apps build. Reports are welcome.
 
 ## Web app
 
@@ -22,6 +22,9 @@ debug log with every packet.
 Close the phone app first: the lights accept one connection at a time. If a
 `MELK` light connects but ignores commands, press **Send setup message**, then
 **Turn on**.
+
+If you shortened or extended a `MELK` string, set **Number of LEDs** so that
+effects fit it. The light stores the value.
 
 To run the page from a clone instead, use one of these and open
 <http://localhost:8000>:
@@ -87,6 +90,10 @@ Add `--dry-run` to print the packets without using Bluetooth.
 - Custom colours are enabled in the app only for some models, such as
   `MELK-OD`, `MELK-OE`, `MELK-OG` and `MELK-OH`. `MELK-OF` needs an extra setup
   packet that is not implemented.
+- The app shows scenes only for `MELK-OC` and `MELK-OT`. Others, such as
+  `MELK-OA10`, react to scene and custom packets unreliably. For them the web
+  app builds scenes from colours and effects, and plays your own patterns by
+  sending one colour after another, so the page has to stay open.
 - Models with `ELK-*` (including the asterisk) in the name encrypt some
   commands and are not supported.
 - Individual LEDs cannot be set.
@@ -105,9 +112,12 @@ Commands are written to characteristic `fff3`. Most are 9 bytes, starting with
 | `7e 05 03 NN 06 ff ff 00 ef` | Effect |
 | `7e 04 02 NN ff ff ff 00 ef` | Effect speed |
 | `7e 05 31 NN 07 ff ff 01 ef` | Scene |
+| `7e 07 21 LO HI 00 ff 00 ef` | Number of LEDs, low byte first (web app only) |
 
 Unofficial, and not affiliated with the manufacturer. See also
-[elkbledom](https://github.com/dave-code-ruiz/elkbledom) for Home Assistant.
+[elkbledom](https://github.com/dave-code-ruiz/elkbledom) for Home Assistant and
+[controle-led-melk](https://github.com/naberezny/controle-led-melk), the source
+of the LED count packet.
 
 ## Tests
 
@@ -119,7 +129,7 @@ python3 -m unittest
 node --test
 ```
 
-The second one checks that the web app builds the same packets as the script.
+The second one also checks that the web app builds the same packets as the script.
 
 ## License
 
