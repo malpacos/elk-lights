@@ -1,1 +1,88 @@
 # elk-lights
+
+Control ELK/MELK Bluetooth LE LED lights from Linux. These are the cheap USB
+light strings and strips whose QR code points to elklantern.com and which are
+normally controlled by the Magic Lantern or LotusLamp X phone apps.
+
+**Status:** the packets match what the Android apps build, but they have not
+been confirmed on real hardware yet. Reports are welcome.
+
+## NixOS
+
+Enable Bluetooth in your configuration and rebuild:
+
+```nix
+hardware.bluetooth.enable = true;
+```
+
+Then, from a clone of this repository:
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' run . -- scan
+```
+
+## Other Linux
+
+Needs Python 3, BlueZ and a Bluetooth 4.0+ adapter.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+```bash
+.venv/bin/python elk_lights.py scan
+```
+
+## Commands
+
+Close the phone app first: the lights accept one connection at a time.
+
+| Command | What it does |
+|---|---|
+| `scan` | Find nearby lights |
+| `list` | Show effects, scenes and custom modes |
+| `ADDRESS on` / `off` | Power |
+| `ADDRESS color ff0000` | One colour for the whole string |
+| `ADDRESS brightness 50` | Brightness, 0-100 |
+| `ADDRESS effect 1 80` | Effect number, optional speed 0-100 |
+| `ADDRESS scene 13` | Built-in scene |
+| `ADDRESS custom flow 50 ff0000 00ff00` | Up to 15 colours of your own |
+
+Add `--dry-run` to print the packets without using Bluetooth.
+
+## Limits
+
+- Custom colours are enabled in the app only for some models, such as
+  `MELK-OD`, `MELK-OE`, `MELK-OG` and `MELK-OH`. `MELK-OF` needs an extra setup
+  packet that is not implemented.
+- Models with `ELK-*` (including the asterisk) in the name encrypt some
+  commands and are not supported.
+- Individual LEDs cannot be set.
+
+## Protocol
+
+Commands are written to characteristic `fff3`. Most are 9 bytes, starting with
+`7e` and ending with `ef`:
+
+| Packet | Meaning |
+|---|---|
+| `7e 04 04 01 00 01 ff 00 ef` | On |
+| `7e 04 04 00 00 00 ff 00 ef` | Off |
+| `7e 07 05 03 RR GG BB 10 ef` | Colour |
+| `7e 04 01 NN ff ff ff 00 ef` | Brightness |
+| `7e 05 03 NN 06 ff ff 00 ef` | Effect |
+| `7e 04 02 NN ff ff ff 00 ef` | Effect speed |
+| `7e 05 31 NN 07 ff ff 01 ef` | Scene |
+
+Unofficial, and not affiliated with the manufacturer. See also
+[elkbledom](https://github.com/dave-code-ruiz/elkbledom) for Home Assistant.
+
+## Tests
+
+```bash
+python3 -m unittest
+```
+
+## License
+
+MIT
