@@ -69,7 +69,7 @@ dd { margin: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; overflo
 code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
 
 /* Buttons and inputs */
-button, select, input[type="search"], #raw-input {
+button, select, input[type="search"], input[type="number"], #raw-input {
   min-height: 42px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--raised); color: var(--text); font: inherit;
 }
@@ -103,6 +103,10 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 24px; heigh
 #hue { --track: linear-gradient(90deg, red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
 #saturation { --track: linear-gradient(90deg, #fff, hsl(var(--h, 36) 100% 50%)); }
 input[type="color"] { width: 56px; height: 38px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); cursor: pointer; }
+
+#led-count { width: 110px; }
+#length-note:empty { display: none; }
+#length-note.bad { color: var(--bad); }
 
 #swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 #swatches button { min-height: 40px; padding: 0; background: var(--c); border-color: transparent; }
@@ -145,4 +149,8 @@ input[type="color"] { width: 56px; height: 38px; padding: 3px; border: 1px solid
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+}
+
+@media (min-width: 761px) {
+  .list { max-height: 780px; }
 }

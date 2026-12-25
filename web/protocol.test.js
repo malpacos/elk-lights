@@ -37,6 +37,12 @@ test("effect, scene and mode numbers match the Python script", () => {
   assert.ok(list.includes("Custom modes: " + P.CUSTOM_MODES.join(", ")));
 });
 
+test("LED count is sent low byte first", () => {
+  assert.deepStrictEqual(P.ledCount(100).map(P.toHex), ["7e 07 21 64 00 00 ff 00 ef"]);
+  assert.deepStrictEqual(P.ledCount(300).map(P.toHex), ["7e 07 21 2c 01 00 ff 00 ef"]);
+  for (const bad of [9, 1001, 50.5, NaN]) assert.throws(() => P.ledCount(bad), RangeError);
+});
+
 test("bad values are rejected", () => {
   assert.throws(() => P.brightness(101), RangeError);
   assert.throws(() => P.color("xx"), RangeError);

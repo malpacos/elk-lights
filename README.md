@@ -23,6 +23,9 @@ Close the phone app first: the lights accept one connection at a time. If a
 `MELK` light connects but ignores commands, press **Send setup message**, then
 **Turn on**.
 
+If you shortened or extended a `MELK` string, set **Number of LEDs** so that
+effects fit it. The light stores the value.
+
 To run the page from a clone instead, use one of these and open
 <http://localhost:8000>:
 
@@ -105,9 +108,12 @@ Commands are written to characteristic `fff3`. Most are 9 bytes, starting with
 | `7e 05 03 NN 06 ff ff 00 ef` | Effect |
 | `7e 04 02 NN ff ff ff 00 ef` | Effect speed |
 | `7e 05 31 NN 07 ff ff 01 ef` | Scene |
+| `7e 07 21 LO HI 00 ff 00 ef` | Number of LEDs, low byte first (web app only) |
 
 Unofficial, and not affiliated with the manufacturer. See also
-[elkbledom](https://github.com/dave-code-ruiz/elkbledom) for Home Assistant.
+[elkbledom](https://github.com/dave-code-ruiz/elkbledom) for Home Assistant and
+[controle-led-melk](https://github.com/naberezny/controle-led-melk), the source
+of the LED count packet.
 
 ## Tests
 

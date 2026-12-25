@@ -105,6 +105,13 @@
     return packets;
   }
 
+  // Tells the controller how many LEDs its string has. It keeps the value. Low byte first. Not in
+  // elk_lights.py; taken from naberezny/controle-led-melk, which tested it on a MELK-OA10.
+  function ledCount(count) {
+    if (!Number.isInteger(count) || count < 10 || count > 1000) throw new RangeError("Enter a whole number from 10 to 1000");
+    return [[0x7e, 7, 0x21, count & 255, count >> 8, 0, 0xff, 0, 0xef]];
+  }
+
   // Some MELK lights ignore commands until they get these two, about a second apart. The second
   // one can switch the light off. Not in elk_lights.py; taken from the elkbledom project.
   const MELK_SETUP = [[0x7e, 0x07, 0x83], [0x7e, 0x04, 0x04]];
@@ -120,7 +127,7 @@
   }
 
   const api = { PREFIXES, CUSTOM_MODES, EFFECTS, SCENES, MELK_SETUP,
-    power, color, brightness, speed, effect, scene, custom, toHex, fromHex };
+    power, color, brightness, speed, effect, scene, custom, ledCount, toHex, fromHex };
   if (typeof module === "object") module.exports = api;
   else root.Protocol = api;
 })(this);

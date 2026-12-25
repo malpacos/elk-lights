@@ -74,6 +74,16 @@
           <label class="inline">Exact colour <input type="color" id="picker" value="#ff9900"><output id="hex">#ff9900</output></label>
         </section>
 
+        <section id="length">
+          <h3>Number of LEDs</h3>
+          <p>Set this if you shortened or extended the string, so that effects fit it. The light remembers it, but can’t report its current value.</p>
+          <form id="length-form" class="inline" novalidate>
+            <input type="number" id="led-count" min="10" max="1000" step="1" placeholder="100" aria-label="Number of LEDs" aria-describedby="length-note">
+            <button>Save to light</button>
+          </form>
+          <p id="length-note" role="status"></p>
+        </section>
+
         <section id="setup">
           <h3>Lights not reacting?</h3>
           <p>Some MELK lights ignore commands until they get a setup message. It can switch the light off, so press Turn on afterwards.</p>

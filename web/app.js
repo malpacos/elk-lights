@@ -245,6 +245,20 @@
   // A pattern of your own carries its speed inside, so it is sent again once the slider is let go.
   $("speed").onchange = () => { if (current?.type === "custom") sendCustom(); };
 
+  $("length-form").onsubmit = (event) => {
+    event.preventDefault();
+    const count = $("led-count").valueAsNumber;
+    const note = $("length-note");
+    try {
+      light.send(`Number of LEDs: ${count}`, P.ledCount(count));
+      note.textContent = `Sent ${count}. Play an effect to check it: if it stops before the end of the string, use a higher number. If it runs past the end, use a lower one.`;
+      note.classList.remove("bad");
+    } catch (error) {
+      note.textContent = error.message;
+      note.classList.add("bad");
+    }
+  };
+
   $("run-setup").onclick = () => light.send("MELK setup message", P.MELK_SETUP, { gap: 1000 });
 
   const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -302,7 +316,7 @@
     $("facts").hidden = !connected;
     $("controls").disabled = !connected;
     $("raw-send").disabled = !connected;
-    $("setup").hidden = !light.isMelk;
+    $("setup").hidden = $("length").hidden = !light.isMelk;
     $("listen").disabled = !connected || light.listening;
     $("listen").textContent = light.listening ? "Listening" : "Listen for replies";
     $("fact-sent").textContent = light.failed ? `${light.sent} (${light.failed} failed)` : light.sent;
