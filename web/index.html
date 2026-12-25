@@ -77,7 +77,7 @@
         <section id="length">
           <h3>Number of LEDs</h3>
           <p>Set this if you shortened or extended the string, so that effects fit it. The light remembers it, but can’t report its current value.</p>
-          <form id="length-form" class="inline" novalidate>
+          <form id="length-form" class="inline" novalidate onsubmit="return false">
             <input type="number" id="led-count" min="10" max="1000" step="1" placeholder="100" aria-label="Number of LEDs" aria-describedby="length-note">
             <button>Save to light</button>
           </form>
@@ -132,7 +132,7 @@
         <button id="clear-log" class="small">Clear</button>
       </div>
       <pre id="log" tabindex="0" aria-label="Debug log"></pre>
-      <form id="raw">
+      <form id="raw" onsubmit="return false">
         <input id="raw-input" aria-label="Packet in hex" placeholder="7e 04 04 01 00 01 ff 00 ef" autocomplete="off" spellcheck="false">
         <button id="raw-send" disabled>Send packet</button>
       </form>
