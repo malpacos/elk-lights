@@ -26,8 +26,28 @@ Close the phone app first: the lights accept one connection at a time. If a
 If you shortened or extended a `MELK` string, set **Number of LEDs** so that
 effects fit it. The light stores the value.
 
-To run the page from a clone instead, use one of these and open
-<http://localhost:8000>:
+### WLED-style version
+
+<https://malpacos.github.io/elk-lights/wled/> controls the same light with the
+layout, effects and palettes of [WLED](https://github.com/wled/WLED) 16.1. Press
+**Disconnect** on the main page first.
+
+WLED sets every LED by itself and these lights can't, so each effect is marked:
+
+- **Close match** (15): WLED lights the whole string in one colour too. The page
+  plays it, so it has to stay open.
+- **Similar** (70): the light's own nearest effect, or the right colours without
+  the movement.
+- **Can't play** (134): effects that need single LEDs, a 2D matrix or a
+  microphone.
+
+Palette colours are approximate. WLED comes without presets, so the starter
+presets are made for this page. Your own are stored in the browser. The page
+uses no WLED code.
+
+To run the pages from a clone instead, use one of these and open
+<http://localhost:8000> or
+<http://localhost:8000/wled/>:
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1 --directory web

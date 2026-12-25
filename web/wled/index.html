@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ELK Lights, WLED style</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='12' y='3' width='8' height='8' rx='2' fill='%23888'/><path d='M16 30c-5 0-8-5-8-10 0-4 3-9 8-9s8 5 8 9c0 5-3 10-8 10z' fill='%2348a7e8'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="effects">
+  <svg hidden>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.8a8 8 0 1 0 11 0"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-peek" viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+    <symbol id="i-colors" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 1.5-2.2-.6-1.5.3-2.8 2-2.8H18c1.8 0 3-1.2 3-3.5C21 7 17 3 12 3z"/><circle cx="8" cy="11" r=".8"/><circle cx="12" cy="7.5" r=".8"/><circle cx="16" cy="10" r=".8"/></symbol>
+    <symbol id="i-effects" viewBox="0 0 24 24"><path d="M12 3l2.2 6.2L20.5 12l-6.3 2.5L12 21l-2.2-6.5L3.5 12l6.3-2.8z"/></symbol>
+    <symbol id="i-presets" viewBox="0 0 24 24"><path d="M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z"/></symbol>
+  </svg>
+
+  <header>
+    <nav aria-label="Main">
+      <button id="power" class="top" aria-pressed="true"><svg><use href="#i-power"/></svg>Power</button>
+      <button id="timer" class="top" aria-pressed="false"><svg><use href="#i-timer"/></svg><span id="timer-label">Timer</span></button>
+      <button id="peek" class="top" aria-pressed="true"><svg><use href="#i-peek"/></svg>Peek</button>
+      <button id="info" class="top"><svg><use href="#i-info"/></svg>Info</button>
+    </nav>
+    <label class="brightness"><span>Brightness</span>
+      <svg><use href="#i-sun"/></svg>
+      <input type="range" id="brightness" min="1" max="255" value="128">
+      <output id="brightness-value">50%</output>
+    </label>
+    <div id="connection">
+      <p role="status"><span class="dot"></span><span id="status">Not connected</span></p>
+      <button id="connect">Connect</button>
+    </div>
+    <canvas id="strip" width="100" height="1" role="img" aria-label="Estimate of what the light shows"></canvas>
+  </header>
+
+  <p id="advice" role="alert"></p>
+
+  <main>
+    <section id="colors" aria-labelledby="colors-title">
+      <h2 id="colors-title">Colours</h2>
+      <div id="wheel"><div id="knob"></div></div>
+      <label class="slider">Value <output id="value-out"></output><input type="range" id="value" min="0" max="100"></label>
+      <label class="slider">White temperature <output id="kelvin-out"></output><input type="range" id="kelvin" min="1900" max="10000" step="50" value="6500"></label>
+      <details>
+        <summary>RGB sliders</summary>
+        <label class="slider">Red <output></output><input type="range" class="rgb" min="0" max="255"></label>
+        <label class="slider">Green <output></output><input type="range" class="rgb" min="0" max="255"></label>
+        <label class="slider">Blue <output></output><input type="range" class="rgb" min="0" max="255"></label>
+      </details>
+      <div id="quick"></div>
+      <div id="slots" role="group" aria-label="Colour slot to edit"></div>
+      <p id="slots-note" class="note"></p>
+      <form id="hex-form" onsubmit="return false">
+        <label for="hex">Hex</label><input id="hex" maxlength="7" autocomplete="off" spellcheck="false"><button>Set</button>
+      </form>
+
+      <h2>Colour palette</h2>
+      <p id="palette-note" class="note"></p>
+      <input type="search" id="palette-search" placeholder="Search palettes" aria-label="Search palettes">
+      <div id="palettes" class="list"></div>
+    </section>
+
+    <section id="effects" aria-labelledby="effects-title">
+      <h2 id="effects-title">Effect mode</h2>
+      <div id="now">
+        <h3 id="now-name"></h3>
+        <p id="now-fit"></p>
+        <p id="now-text"></p>
+      </div>
+      <div id="sliders">
+        <label class="slider" id="speed-row"><span id="speed-label"></span> <output id="speed-out"></output><input type="range" id="speed" min="0" max="255"></label>
+        <label class="slider" id="intensity-row"><span id="intensity-label"></span> <output id="intensity-out"></output><input type="range" id="intensity" min="0" max="255"></label>
+        <label class="check" id="reverse-row"><input type="checkbox" id="reverse"> Reverse direction</label>
+      </div>
+      <input type="search" id="effect-search" placeholder="Search effects" aria-label="Search effects">
+      <div id="filters" role="group" aria-label="Show effects"></div>
+      <p id="filter-note" class="note"></p>
+      <div id="effect-list" class="list"></div>
+      <p id="no-effects" class="note" hidden>No effect has that name here. Try another filter.</p>
+    </section>
+
+    <section id="presets" aria-labelledby="presets-title">
+      <h2 id="presets-title">Presets</h2>
+      <p class="note">WLED comes without presets: people save their own. These starters were made for this page from WLED’s effects and palettes.</p>
+      <div id="quick-load"></div>
+      <div id="preset-list" class="list"></div>
+      <form id="save-form" onsubmit="return false">
+        <h3>Save the current look</h3>
+        <label>Name <input id="preset-name" maxlength="32" autocomplete="off" required></label>
+        <label>Quick load label <input id="preset-label" maxlength="2" autocomplete="off" placeholder="optional"></label>
+        <button>Save preset</button>
+      </form>
+
+      <h2>Playlist</h2>
+      <p class="note">Plays one after another, each effect with WLED’s default settings and your current colours.</p>
+      <form id="playlist" onsubmit="return false">
+        <label>Play <select id="playlist-what">
+          <option value="close">Close matches</option>
+          <option value="playable">All playable effects</option>
+          <option value="presets">Presets</option>
+        </select></label>
+        <label>Seconds each <input type="number" id="playlist-seconds" min="3" max="3600" value="15"></label>
+        <button id="playlist-toggle">Start playlist</button>
+        <p id="playlist-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <nav id="tabs" aria-label="Sections">
+    <button data-tab="colors"><svg><use href="#i-colors"/></svg>Colours</button>
+    <button data-tab="effects"><svg><use href="#i-effects"/></svg>Effects</button>
+    <button data-tab="presets"><svg><use href="#i-presets"/></svg>Presets</button>
+  </nav>
+
+  <dialog id="timer-dialog" aria-labelledby="timer-title">
+    <form method="dialog">
+      <h2 id="timer-title">Timer</h2>
+      <p>Fades the light out, then turns it off. Keep this page open.</p>
+      <label>Minutes <input type="number" id="timer-minutes" min="1" max="255" value="60"></label>
+      <div class="row"><button value="start" class="primary">Start timer</button><button value="cancel" formnovalidate>Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <h2 id="info-title">Info</h2>
+    <dl>
+      <div><dt>Light</dt><dd id="info-name"></dd></div>
+      <div><dt>Playing</dt><dd id="info-playing"></dd></div>
+      <div><dt>Commands sent</dt><dd id="info-sent"></dd></div>
+      <div><dt>Dropped connections</dt><dd id="info-drops"></dd></div>
+    </dl>
+    <div id="unsupported" hidden>
+      <h3>Turn on Bluetooth in Chrome</h3>
+      <p>On Linux, open <code>chrome://flags/#enable-experimental-web-platform-features</code> in a new tab, set it to Enabled and relaunch. Other systems need Chrome or Chromium.</p>
+    </div>
+    <div id="melk">
+      <h3>Lights not reacting?</h3>
+      <p>Send the setup message. It can switch the light off, so press Power twice afterwards. The number of LEDs is set on the <a href="../">main page</a>.</p>
+      <button id="setup">Send setup message</button>
+    </div>
+    <h3>Debug log</h3>
+    <pre id="log" tabindex="0" aria-label="Debug log"></pre>
+    <p class="note">Names and controls follow <a href="https://github.com/wled/WLED">WLED</a> 16.1. This page isn’t part of WLED and uses none of its code.</p>
+    <div class="row"><button id="copy-log">Copy log</button><button id="close-info" class="primary">Close</button></div>
+  </dialog>
+
+  <script src="../protocol.js"></script>
+  <script src="../light.js"></script>
+  <script src="palettes.js"></script>
+  <script src="effects.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
