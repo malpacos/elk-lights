@@ -16,23 +16,26 @@ debug log with every packet.
 
 1. On Linux, open `chrome://flags/#enable-experimental-web-platform-features`,
    set it to Enabled and relaunch Chrome. Other systems don't need this.
-2. Start the page from a clone of this repository:
-
-   ```bash
-   python3 -m http.server 8000 --bind 127.0.0.1 --directory web
-   ```
-
-   Or, with Nix:
-
-   ```bash
-   nix --extra-experimental-features 'nix-command flakes' run .#web
-   ```
-
-3. Open <http://localhost:8000>, press **Connect** and pick your light.
+2. Open <https://malpacos.github.io/elk-lights/>, press **Connect** and pick
+   your light.
 
 Close the phone app first: the lights accept one connection at a time. If a
 `MELK` light connects but ignores commands, press **Send setup message**, then
 **Turn on**.
+
+To run the page from a clone instead, use one of these and open
+<http://localhost:8000>:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory web
+```
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' run .#web
+```
+
+Changes to `web/` on `main` are published to GitHub Pages by
+`.github/workflows/pages.yml`.
 
 The rest of this page is about the command line script, `elk_lights.py`.
 
