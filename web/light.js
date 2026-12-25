@@ -53,6 +53,15 @@
       return /^MELK/i.test(this.device?.name ?? "");
     }
 
+    // The phone app offers scenes and stored patterns only for these models. Others misread the packets.
+    get hasScenes() {
+      return /^MELK-O[CT]/i.test(this.device?.name ?? "");
+    }
+
+    get hasCustom() {
+      return /^MELK-O[DEGH]/i.test(this.device?.name ?? "");
+    }
+
     #log(level, text) {
       this.dispatchEvent(new CustomEvent("log", { detail: { level, text } }));
     }
@@ -172,18 +181,26 @@
     }
 
     // A waiting command with the same key is replaced, so that dragging a slider sends only the newest value.
-    send(label, packets, { key = null, gap = PACKET_GAP } = {}) {
+    // Quiet commands stay out of the log and the counters.
+    send(label, packets, { key = null, gap = PACKET_GAP, quiet = false } = {}) {
       if (this.state !== "connected") return;
       this.#enqueue({
         label,
         key,
+        quiet,
         work: async () => {
           for (const packet of packets) {
-            await this.#write(packet);
+            await this.#write(packet, quiet);
             await sleep(gap);
           }
         },
       });
+    }
+
+    // Records something the page does with quiet commands.
+    note(label) {
+      this.#log("info", label);
+      this.#set({ lastCommand: { label, at: Date.now(), ok: true } });
     }
 
     listen() {
@@ -237,11 +254,11 @@
       this.#pumping = false;
     }
 
-    async #write(packet) {
+    async #write(packet, quiet) {
       const writer = this.#writer;
       if (!writer) throw new Error("Not connected");
       const data = Uint8Array.from(packet);
-      this.#log("out", P.toHex(data));
+      if (!quiet) this.#log("out", P.toHex(data));
       const write = writer.properties.writeWithoutResponse
         ? writer.writeValueWithoutResponse(data)
         : writer.writeValueWithResponse(data);

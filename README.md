@@ -5,8 +5,8 @@ line. These are the cheap USB
 light strings and strips whose QR code points to elklantern.com and which are
 normally controlled by the Magic Lantern or LotusLamp X phone apps.
 
-**Status:** the packets match what the Android apps build, but they have not
-been confirmed on real hardware yet. Reports are welcome.
+**Status:** colour and effects are confirmed on a `MELK-OA10`. The other packets
+match what the Android apps build. Reports are welcome.
 
 ## Web app
 
@@ -90,6 +90,10 @@ Add `--dry-run` to print the packets without using Bluetooth.
 - Custom colours are enabled in the app only for some models, such as
   `MELK-OD`, `MELK-OE`, `MELK-OG` and `MELK-OH`. `MELK-OF` needs an extra setup
   packet that is not implemented.
+- The app shows scenes only for `MELK-OC` and `MELK-OT`. Others, such as
+  `MELK-OA10`, react to scene and custom packets unreliably. For them the web
+  app builds scenes from colours and effects, and plays your own patterns by
+  sending one colour after another, so the page has to stay open.
 - Models with `ELK-*` (including the asterisk) in the name encrypt some
   commands and are not supported.
 - Individual LEDs cannot be set.
@@ -125,7 +129,7 @@ python3 -m unittest
 node --test
 ```
 
-The second one checks that the web app builds the same packets as the script.
+The second one also checks that the web app builds the same packets as the script.
 
 ## License
 

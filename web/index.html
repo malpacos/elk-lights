@@ -100,6 +100,10 @@
         <label class="slider" id="speed-row">Speed <output id="speed-value">50%</output>
           <input type="range" id="speed" min="0" max="100" value="50">
         </label>
+        <div id="playing" hidden>
+          <p>This page is playing the pattern. Keep it open.</p>
+          <button id="stop" class="small">Stop</button>
+        </div>
         <div role="tabpanel" id="panel-effects" aria-labelledby="tab-effects">
           <input type="search" id="search" aria-label="Search effects" placeholder="Search effects, such as water or blue">
           <div id="effects" class="list"></div>
@@ -109,12 +113,12 @@
           <div id="scenes" class="list"></div>
         </div>
         <div role="tabpanel" id="panel-custom" aria-labelledby="tab-custom" hidden>
-          <p>The phone app offers this only for some models, so your light may ignore it.</p>
+          <p id="custom-note"></p>
           <label class="inline">Movement <select id="custom-mode"></select></label>
           <div id="custom-colors"></div>
           <div class="pair">
             <button id="add-color">Add colour</button>
-            <button id="send-custom">Send pattern</button>
+            <button id="send-custom">Play pattern</button>
           </div>
         </div>
       </section>
@@ -137,6 +141,7 @@
   </main>
 
   <script src="protocol.js"></script>
+  <script src="player.js"></script>
   <script src="light.js"></script>
   <script src="app.js"></script>
 </body>
