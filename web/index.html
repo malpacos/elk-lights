@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ELK Lights</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='12' y='3' width='8' height='8' rx='2' fill='%234f8466'/><path d='M16 30c-5 0-8-5-8-10 0-4 3-9 8-9s8 5 8 9c0 5-3 10-8 10z' fill='%23ffc46b'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ELK Lights</h1>
+      <label class="check"><input type="checkbox" id="debug-toggle"> Debug information</label>
+    </header>
+
+    <svg id="string" viewBox="0 0 1000 135" role="img" aria-label="Preview of the last command sent"></svg>
+    <p id="preview-note">The bulbs show the last command sent. The lights don’t report their own state.</p>
+
+    <section id="connection" aria-labelledby="device-name">
+      <div class="who">
+        <p id="status" role="status"><span class="dot"></span><span id="status-text">Not connected</span></p>
+        <h2 id="device-name">No light chosen</h2>
+        <p id="advice">Close the phone app first. The lights accept one connection at a time.</p>
+      </div>
+      <div class="actions">
+        <button id="connect" class="primary">Connect</button>
+        <button id="other" hidden>Choose another light</button>
+      </div>
+      <dl id="facts" hidden>
+        <div><dt>Connected for</dt><dd id="fact-time">0:00</dd></div>
+        <div><dt>Last command</dt><dd id="fact-last">None yet</dd></div>
+        <div><dt>Commands sent</dt><dd id="fact-sent">0</dd></div>
+        <div><dt>Dropped connections</dt><dd id="fact-drops">0</dd></div>
+        <div><dt>Sending mode</dt><dd id="fact-mode"></dd></div>
+        <div id="fact-firmware-box" hidden><dt>Firmware</dt><dd id="fact-firmware"></dd></div>
+      </dl>
+    </section>
+
+    <section id="unsupported" hidden>
+      <h2>Bluetooth is not available on this page</h2>
+      <p id="unsupported-text"></p>
+      <ol id="flag-steps">
+        <li>Copy this address and open it in a new tab: <code>chrome://flags/#enable-experimental-web-platform-features</code> <button id="copy-flag" class="small">Copy</button></li>
+        <li>Set “Experimental Web Platform features” to Enabled.</li>
+        <li>Press Relaunch, then come back to this page.</li>
+      </ol>
+    </section>
+
+    <fieldset id="controls" disabled>
+      <legend class="visually-hidden">Light controls</legend>
+
+      <div class="column">
+        <section>
+          <h3>Power</h3>
+          <div class="pair">
+            <button data-power="on">Turn on</button>
+            <button data-power="off">Turn off</button>
+          </div>
+          <label class="slider">Brightness <output id="brightness-value">100%</output>
+            <input type="range" id="brightness" min="0" max="100" value="100">
+          </label>
+        </section>
+
+        <section>
+          <h3>Colour</h3>
+          <div id="swatches"></div>
+          <label class="slider">Hue
+            <input type="range" id="hue" min="0" max="359" value="36">
+          </label>
+          <label class="slider">Saturation <output id="saturation-value">100%</output>
+            <input type="range" id="saturation" min="0" max="100" value="100">
+          </label>
+          <label class="inline">Exact colour <input type="color" id="picker" value="#ff9900"><output id="hex">#ff9900</output></label>
+        </section>
+
+        <section id="setup">
+          <h3>Lights not reacting?</h3>
+          <p>Some MELK lights ignore commands until they get a setup message. It can switch the light off, so press Turn on afterwards.</p>
+          <button id="run-setup">Send setup message</button>
+        </section>
+      </div>
+
+      <section class="column patterns">
+        <div role="tablist" aria-label="Patterns">
+          <button role="tab" id="tab-effects" aria-controls="panel-effects" aria-selected="true">Effects</button>
+          <button role="tab" id="tab-scenes" aria-controls="panel-scenes" aria-selected="false" tabindex="-1">Scenes</button>
+          <button role="tab" id="tab-custom" aria-controls="panel-custom" aria-selected="false" tabindex="-1">Your own</button>
+        </div>
+        <label class="slider" id="speed-row">Speed <output id="speed-value">50%</output>
+          <input type="range" id="speed" min="0" max="100" value="50">
+        </label>
+        <div role="tabpanel" id="panel-effects" aria-labelledby="tab-effects">
+          <input type="search" id="search" aria-label="Search effects" placeholder="Search effects, such as water or blue">
+          <div id="effects" class="list"></div>
+          <p id="no-effects" hidden>No effect has that name. Try a colour, or a movement such as tail, wave or flow.</p>
+        </div>
+        <div role="tabpanel" id="panel-scenes" aria-labelledby="tab-scenes" hidden>
+          <div id="scenes" class="list"></div>
+        </div>
+        <div role="tabpanel" id="panel-custom" aria-labelledby="tab-custom" hidden>
+          <p>The phone app offers this only for some models, so your light may ignore it.</p>
+          <label class="inline">Movement <select id="custom-mode"></select></label>
+          <div id="custom-colors"></div>
+          <div class="pair">
+            <button id="add-color">Add colour</button>
+            <button id="send-custom">Send pattern</button>
+          </div>
+        </div>
+      </section>
+    </fieldset>
+
+    <section id="debug" aria-labelledby="debug-title" hidden>
+      <div class="debug-head">
+        <h3 id="debug-title">Debug information</h3>
+        <button id="listen" class="small" disabled>Listen for replies</button>
+        <button id="copy-log" class="small">Copy</button>
+        <button id="clear-log" class="small">Clear</button>
+      </div>
+      <pre id="log" tabindex="0" aria-label="Debug log"></pre>
+      <form id="raw">
+        <input id="raw-input" aria-label="Packet in hex" placeholder="7e 04 04 01 00 01 ff 00 ef" autocomplete="off" spellcheck="false">
+        <button id="raw-send" disabled>Send packet</button>
+      </form>
+      <p id="raw-error" role="alert"></p>
+    </section>
+  </main>
+
+  <script src="protocol.js"></script>
+  <script src="light.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
